@@ -1,40 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase";
 import { dishes as fallbackDishes, DishLocal } from "@/data/dishes";
-import { Dish as SupaDish } from "@/lib/types";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
 const days = ["ALL", "MON", "TUE", "WED", "THU", "FRI"] as const;
-
-/* Map Supabase dish row to the local Dish shape used by the card */
-function mapSupaDish(d: SupaDish): DishLocal {
-  return {
-    id: d.slug,
-    name: d.name,
-    slug: d.slug,
-    day: d.day_of_week,
-    description: d.description,
-    cookTime: d.cook_time_mins,
-    calories: d.calories,
-    protein: d.protein_g,
-    carbs: d.carbs_g,
-    fat: d.fat_g,
-    fibre: d.fibre_g,
-    basePrice: d.base_price,
-    premiumPrice: d.premium_price,
-    isPremium: d.is_premium,
-    cuisine: d.cuisine,
-    difficulty: d.difficulty,
-    serves: d.serves,
-    pouches: d.pouches,
-    ingredients: d.ingredients,
-    allergens: d.allergens,
-  };
-}
 
 /* ─── Skeleton Card ─── */
 function SkeletonCard() {
@@ -79,11 +51,13 @@ function DishCard({
       transition={{ duration: 0.3 }}
       className="card-brutal overflow-hidden"
     >
-      {/* Image placeholder */}
-      <div className="h-52 bg-gradient-to-br from-primary/15 to-primary/5 relative flex items-center justify-center">
-        <span className="text-primary/20 font-heading text-3xl font-black uppercase">
-          {dish.name}
-        </span>
+      {/* Dish image */}
+      <div className="h-52 relative overflow-hidden">
+        <img
+          src={`/dishes/${dish.slug}.jpg`}
+          alt={dish.name}
+          className="w-full h-full object-cover"
+        />
         <span className="badge-brutal bg-primary text-white absolute top-4 right-4">
           {dish.day.slice(0, 3).toUpperCase()}
         </span>
@@ -213,27 +187,10 @@ export default function MenuPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchDishes() {
-      try {
-        const { data, error } = await supabase
-          .from("dishes")
-          .select("*")
-          .eq("is_available", true)
-          .order("day_of_week");
-
-        if (error || !data || data.length === 0 || !data[0].base_price) {
-          setDishes(fallbackDishes);
-        } else {
-          setDishes((data as SupaDish[]).map(mapSupaDish));
-        }
-      } catch {
-        setDishes(fallbackDishes);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchDishes();
+    // Use local data as source of truth for prices/times
+    // Supabase data will be used once DB is re-seeded with v2 schema
+    setDishes(fallbackDishes);
+    setLoading(false);
   }, []);
 
   const filteredDishes =

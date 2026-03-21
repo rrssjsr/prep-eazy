@@ -1,6 +1,5 @@
 "use client";
 
-import { supabase } from "@/lib/supabase";
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -68,45 +67,8 @@ export default function OrderPage() {
   const tierDiscount = tier.discount;
 
   useEffect(() => {
-    async function fetchDishes() {
-      try {
-        const { data, error } = await supabase
-          .from("dishes")
-          .select("*")
-          .eq("is_available", true);
-
-        if (!error && data && data.length > 0) {
-          const mapped: DishLocal[] = data.map((d) => ({
-            id: d.id,
-            name: d.name,
-            slug: d.slug || d.id,
-            day: d.day || "",
-            description: d.description || "",
-            cookTime: d.cook_time || 25,
-            calories: d.calories || 0,
-            protein: d.protein || 0,
-            carbs: d.carbs || 0,
-            fat: d.fat || 0,
-            fibre: d.fibre || 0,
-            basePrice: d.base_price || 120,
-            premiumPrice: d.premium_price || 180,
-            isPremium: d.is_premium || false,
-            cuisine: d.cuisine || "",
-            difficulty: d.difficulty || "Easy",
-            serves: d.serves || 1,
-            pouches: d.pouches || [],
-            ingredients: d.ingredients || [],
-            allergens: d.allergens || [],
-          }));
-          setDishes(mapped);
-        } else {
-          setDishes(fallbackDishes);
-        }
-      } catch {
-        setDishes(fallbackDishes);
-      }
-    }
-    fetchDishes();
+    // Use local data with correct prices/times
+    setDishes(fallbackDishes);
   }, []);
 
   const selectedDish = dishes.find((d) => d.id === selectedDishId);

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { Clock, ShoppingCart, Brain } from "lucide-react";
-import { supabase } from "@/lib/supabase";
 import { dishes as fallbackDishes } from "@/data/dishes";
 
 /* ------------------------------------------------------------------ */
@@ -88,40 +87,8 @@ export default function Home() {
   const [dishes, setDishes] = useState(fallbackDishes);
 
   useEffect(() => {
-    async function fetchDishes() {
-      const { data, error } = await supabase
-        .from("dishes")
-        .select("*")
-        .order("day_of_week");
-
-      if (!error && data && data.length > 0) {
-        // Map Supabase column names to local Dish shape
-        const mapped = data.map((d: Record<string, unknown>) => ({
-          id: d.slug || d.id,
-          name: d.name,
-          slug: d.slug,
-          day: d.day_of_week,
-          description: d.description,
-          cookTime: d.cook_time_mins,
-          calories: d.calories,
-          protein: d.protein_g,
-          carbs: d.carbs_g,
-          fat: d.fat_g,
-          fibre: d.fibre_g,
-          basePrice: d.base_price,
-          premiumPrice: d.premium_price,
-          isPremium: d.is_premium,
-          cuisine: d.cuisine,
-          difficulty: d.difficulty,
-          serves: d.serves,
-          pouches: d.pouches,
-          ingredients: d.ingredients,
-          allergens: d.allergens,
-        }));
-        setDishes(mapped as typeof fallbackDishes);
-      }
-    }
-    fetchDishes();
+    // Use local data as source of truth for prices/times
+    setDishes(fallbackDishes);
   }, []);
 
   const heroCards = dishes.slice(0, 3);
@@ -209,7 +176,7 @@ export default function Home() {
               {heroCards.map((dish, i) => (
                 <motion.div
                   key={dish.id}
-                  className={`card-brutal absolute left-1/2 -translate-x-1/2 w-72 ${
+                  className={`card-brutal absolute left-1/2 -translate-x-1/2 w-72 overflow-hidden ${
                     i === 0 ? "animate-float" : ""
                   }`}
                   style={{
@@ -221,13 +188,22 @@ export default function Home() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.3 + i * 0.15 }}
                 >
-                  <h3 className="font-heading font-bold text-xl text-black">
-                    {dish.name}
-                  </h3>
-                  <span className="badge-brutal bg-bg text-xs mt-3 inline-block">
-                    <Clock size={12} className="inline mr-1" />
-                    {dish.cookTime} MIN
-                  </span>
+                  <div className="h-36 relative overflow-hidden">
+                    <img
+                      src={`/dishes/${dish.slug}.jpg`}
+                      alt={dish.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-heading font-bold text-xl text-black">
+                      {dish.name}
+                    </h3>
+                    <span className="badge-brutal bg-bg text-xs mt-3 inline-block">
+                      <Clock size={12} className="inline mr-1" />
+                      {dish.cookTime} MIN
+                    </span>
+                  </div>
                 </motion.div>
               ))}
             </div>
@@ -356,8 +332,13 @@ export default function Home() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.1 }}
               >
-                {/* Top gradient area */}
-                <div className="h-44 bg-gradient-to-br from-primary/20 to-primary/5 relative">
+                {/* Dish image */}
+                <div className="h-44 relative overflow-hidden">
+                  <img
+                    src={`/dishes/${dish.slug}.jpg`}
+                    alt={dish.name}
+                    className="w-full h-full object-cover"
+                  />
                   <span className="badge-brutal bg-primary text-white absolute top-3 right-3">
                     {dish.day}
                   </span>
