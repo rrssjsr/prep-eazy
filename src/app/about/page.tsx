@@ -11,11 +11,11 @@ export default function AboutPage() {
   return (
     <>
       {/* ── Hero ── */}
-      <section className="bg-black py-20 text-center">
+      <section className="bg-primary py-20 text-center">
         <h1 className="font-heading font-black text-6xl max-lg:text-3xl text-white">
           ABOUT PREP-EAZY
         </h1>
-        <p className="text-primary text-2xl mt-4 font-heading italic">
+        <p className="text-white/90 text-2xl mt-4 font-heading italic">
           Cook it. Don&apos;t order it.
         </p>
       </section>
@@ -47,7 +47,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── Stats ── */}
-      <section className="py-16 bg-primary">
+      <section className="py-16 bg-bg">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-0 max-w-5xl mx-auto">
           {stats.map((stat) => (
             <div
@@ -96,7 +96,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── Kitchen ── */}
-      <section className="py-16 bg-black text-white">
+      <section className="py-16 bg-secondary text-white">
         <div className="max-w-3xl mx-auto px-6">
           <p className="text-xs uppercase tracking-[0.3em] text-white/50 font-bold mb-4">
             OUR KITCHEN

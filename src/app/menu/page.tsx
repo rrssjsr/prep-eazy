@@ -254,11 +254,11 @@ export default function MenuPage() {
   return (
     <>
       {/* ── Hero ── */}
-      <section className="bg-black py-16 text-center">
+      <section className="bg-primary py-16 text-center">
         <h1 className="font-heading font-black text-6xl max-lg:text-3xl text-white">
           THIS WEEK&apos;S MENU
         </h1>
-        <p className="text-white/60 mt-4 text-lg">
+        <p className="text-white/80 mt-4 text-lg">
           All 5 dishes, rotating weekly.
         </p>
       </section>

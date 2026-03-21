@@ -72,7 +72,7 @@ export default function TrackPage() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-black py-12 text-center border-b-2 border-black">
+      <section className="bg-primary py-12 text-center border-b-2 border-black">
         <h1 className="font-heading font-black text-5xl max-lg:text-3xl text-white">
           TRACK YOUR ORDER
         </h1>

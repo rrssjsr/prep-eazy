@@ -122,12 +122,12 @@ export default function HowItWorksPage() {
       </section>
 
       {/* ── Colour Demo ── */}
-      <section className="py-20 bg-black text-white">
+      <section className="py-20 bg-bg">
         <div className="max-w-4xl mx-auto px-6">
-          <p className="uppercase tracking-[0.2em] text-xs text-white/50 font-bold text-center mb-2">
+          <p className="uppercase tracking-[0.2em] text-xs text-grey font-bold text-center mb-2">
             SEE WHAT&apos;S INSIDE
           </p>
-          <h2 className="font-heading font-black text-5xl max-lg:text-3xl text-center text-white mb-12">
+          <h2 className="font-heading font-black text-5xl max-lg:text-3xl text-center mb-12">
             Each kit, decoded
           </h2>
 
@@ -137,10 +137,10 @@ export default function HowItWorksPage() {
               <button
                 key={dish.id}
                 onClick={() => setActiveDish(dish.id)}
-                className={`border-2 border-white/30 font-bold text-xs uppercase tracking-wider px-4 py-2 transition-all duration-150 ${
+                className={`font-bold text-xs uppercase tracking-wider px-4 py-2 transition-all duration-150 ${
                   activeDish === dish.id
-                    ? "bg-primary text-white border-primary"
-                    : "bg-transparent text-white hover:bg-white/10"
+                    ? "bg-primary text-white border-2 border-primary"
+                    : "border-2 border-black text-black hover:bg-black/5"
                 }`}
               >
                 {dish.name}
@@ -161,7 +161,7 @@ export default function HowItWorksPage() {
               {currentDish.pouches.map((pouch, i) => (
                 <div
                   key={i}
-                  className="border-2 border-white/20 p-6 text-center"
+                  className="border-2 border-black bg-white p-6 text-center shadow-brutal"
                 >
                   {/* Color bar */}
                   <div
@@ -170,17 +170,17 @@ export default function HowItWorksPage() {
                   />
 
                   {/* Step */}
-                  <p className="text-xs text-white/50 uppercase tracking-wider mt-3">
+                  <p className="text-xs text-grey uppercase tracking-wider mt-3">
                     STEP {i + 1}
                   </p>
 
                   {/* Label */}
-                  <p className="font-heading font-bold text-white mt-1">
+                  <p className="font-heading font-bold mt-1">
                     {pouch.label}
                   </p>
 
                   {/* Contents */}
-                  <p className="text-white/60 text-sm mt-1">
+                  <p className="text-grey text-sm mt-1">
                     {pouch.contents}
                   </p>
                 </div>

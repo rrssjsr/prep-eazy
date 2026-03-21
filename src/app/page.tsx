@@ -299,12 +299,12 @@ export default function Home() {
       {/* ============================================================
           HOW IT WORKS
           ============================================================ */}
-      <section className="py-20 bg-black text-white">
+      <section className="py-20 bg-bg">
         <div className="max-w-6xl mx-auto px-6">
-          <p className="text-xs uppercase tracking-[0.3em] text-white/50 font-bold mb-2 text-center">
+          <p className="text-xs uppercase tracking-[0.3em] text-grey font-bold mb-2 text-center">
             HOW IT WORKS
           </p>
-          <h2 className="font-heading font-black text-5xl max-lg:text-3xl text-center text-white mb-16">
+          <h2 className="font-heading font-black text-5xl max-lg:text-3xl text-center mb-16">
             Three steps. Dinner done.
           </h2>
 
@@ -312,7 +312,7 @@ export default function Home() {
             {steps.map((step, i) => (
               <motion.div
                 key={step.number}
-                className="border-2 border-white/20 p-8 hover:border-primary transition"
+                className="border-2 border-black bg-white p-8 hover:border-primary transition shadow-brutal"
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -321,10 +321,10 @@ export default function Home() {
                 <span className="font-heading font-black text-7xl text-primary mb-4 block">
                   {step.number}
                 </span>
-                <h3 className="font-heading font-bold text-xl text-white mb-2">
+                <h3 className="font-heading font-bold text-xl mb-2">
                   {step.title}
                 </h3>
-                <p className="text-white/60 text-sm">{step.description}</p>
+                <p className="text-grey text-sm">{step.description}</p>
               </motion.div>
             ))}
           </div>
@@ -419,15 +419,15 @@ export default function Home() {
       {/* ============================================================
           COLOUR CODE
           ============================================================ */}
-      <section className="py-20 bg-primary">
+      <section className="py-20 bg-white border-t-2 border-b-2 border-black">
         <div className="max-w-5xl mx-auto px-6">
-          <p className="text-xs uppercase tracking-[0.3em] text-white/60 font-bold mb-2 text-center">
+          <p className="text-xs uppercase tracking-[0.3em] text-grey font-bold mb-2 text-center">
             THE COLOUR CODE
           </p>
-          <h2 className="font-heading font-black text-5xl max-lg:text-3xl text-center text-white mb-4">
+          <h2 className="font-heading font-black text-5xl max-lg:text-3xl text-center mb-4">
             Your colour-coded kitchen
           </h2>
-          <p className="text-white/80 text-center mb-12">
+          <p className="text-grey text-center mb-12">
             Each pouch tells you when to add it. No guessing.
           </p>
 

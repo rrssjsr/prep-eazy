@@ -121,7 +121,7 @@ export default function ContactPage() {
       </section>
 
       {/* ── WhatsApp CTA ── */}
-      <section className="py-12 bg-black text-center">
+      <section className="py-12 bg-secondary text-center">
         <p className="text-white/60">Have a question?</p>
         <h2 className="font-heading font-bold text-3xl text-white mt-2">
           Message us on WhatsApp

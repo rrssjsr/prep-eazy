@@ -87,38 +87,38 @@ export default function SubscribePage() {
       </section>
 
       {/* ── Benefits ── */}
-      <section className="py-20 bg-black text-white">
+      <section className="py-20 bg-bg">
         <div className="max-w-4xl mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-8">
             {/* Cooking Streak */}
-            <div className="border-2 border-white/20 p-8 text-center">
+            <div className="border-2 border-black bg-white p-8 text-center shadow-brutal">
               <span className="text-5xl block">{"\uD83D\uDD25"}</span>
-              <h3 className="font-heading font-bold text-xl text-white mt-4">
+              <h3 className="font-heading font-bold text-xl mt-4">
                 COOKING STREAK
               </h3>
-              <p className="text-white/60 text-sm mt-2">
+              <p className="text-grey text-sm mt-2">
                 Cook consistently and watch your streak grow. Hit 10 cooks and unlock Home Chef status.
               </p>
             </div>
 
             {/* Ladle Points */}
-            <div className="border-2 border-white/20 p-8 text-center">
+            <div className="border-2 border-black bg-white p-8 text-center shadow-brutal">
               <span className="text-5xl block">{"\uD83E\uDD44"}</span>
-              <h3 className="font-heading font-bold text-xl text-white mt-4">
+              <h3 className="font-heading font-bold text-xl mt-4">
                 LADLE POINTS
               </h3>
-              <p className="text-white/60 text-sm mt-2">
+              <p className="text-grey text-sm mt-2">
                 Earn Ladle Points with every order. Unlock discounts up to {"\u20B9"}50/order across 5 tiers.
               </p>
             </div>
 
             {/* Tier System */}
-            <div className="border-2 border-white/20 p-8 text-center">
+            <div className="border-2 border-black bg-white p-8 text-center shadow-brutal">
               <span className="text-5xl block">{"\uD83C\uDFC6"}</span>
-              <h3 className="font-heading font-bold text-xl text-white mt-4">
+              <h3 className="font-heading font-bold text-xl mt-4">
                 5-TIER REWARDS
               </h3>
-              <p className="text-white/60 text-sm mt-2">
+              <p className="text-grey text-sm mt-2">
                 Home Cook {"\u2192"} Kitchen Pro {"\u2192"} Sous Chef {"\u2192"} Head Chef {"\u2192"} Master Chef. Each tier unlocks bigger discounts.
               </p>
             </div>
