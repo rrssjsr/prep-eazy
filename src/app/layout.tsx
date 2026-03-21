@@ -19,7 +19,7 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   title: "Prep-Eazy — Cook it. Don't order it.",
   description:
-    "Mumbai's home cooking kit — pre-measured, pre-washed, delivered to your door. Dinner in 25 minutes, made by you.",
+    "Mumbai's home cooking kit — pre-measured, pre-washed, delivered to your door. Dinner in 12\u201315 minutes, made by you.",
 };
 
 export default function RootLayout({

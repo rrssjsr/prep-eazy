@@ -146,7 +146,7 @@ insert into dishes (name, slug, day_of_week, description, cook_time_mins, calori
 (
   'Paneer Butter Masala', 'paneer-butter-masala', 'Tuesday',
   'Creamy tomato-butter gravy with fresh paneer cubes. The base arrives pre-chopped raw — you sauté it yourself. Pre-mixed butter masala spice blend included.',
-  22, 520, 18, 38, 22, 4, 120, 180, true, 'North Indian', 'Easy',
+  22, 520, 18, 38, 22, 4, 180, 180, false, 'North Indian', 'Easy',
   '[{"color":"#DC2626","label":"Open first","contents":"Whole spices + oil"},{"color":"#F59E0B","label":"Add second","contents":"Tomato purée + masala blend"},{"color":"#E8572A","label":"Main ingredient","contents":"Paneer 100g"},{"color":"#16A34A","label":"Finish","contents":"Cream + kasuri methi + coriander"}]'::jsonb,
   ARRAY['Paneer (100g)','Butter','Oil','Bay leaf','Cardamom','Cloves','Onion paste','Tomato purée','Cashew paste','Butter masala blend','Cream','Kasuri methi','Coriander'],
   ARRAY['Dairy','Nuts (cashew)']
@@ -162,7 +162,7 @@ insert into dishes (name, slug, day_of_week, description, cook_time_mins, calori
 (
   'Palak Paneer', 'palak-paneer', 'Thursday',
   'Iron-rich spinach gravy with paneer. Spinach arrives pre-blanched and puréed — the hardest part is already done. High protein, nutritionist''s favourite.',
-  22, 480, 20, 32, 24, 6, 120, 180, true, 'North Indian', 'Easy',
+  22, 480, 20, 32, 24, 6, 180, 180, false, 'North Indian', 'Easy',
   '[{"color":"#DC2626","label":"Open first","contents":"Oil + whole spices"},{"color":"#F59E0B","label":"Add second","contents":"Blanched spinach purée + masala"},{"color":"#E8572A","label":"Main ingredient","contents":"Paneer 80g"},{"color":"#16A34A","label":"Finish","contents":"Cream + kasuri methi"}]'::jsonb,
   ARRAY['Paneer (80g)','Spinach purée (pre-blanched)','Oil','Cumin seeds','Garlic','Green chilli','Onion','Ginger','Garam masala','Cream','Kasuri methi','Salt'],
   ARRAY['Dairy']

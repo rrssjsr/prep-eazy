@@ -22,15 +22,15 @@ export default function SubscribePage() {
               BEST VALUE
             </span>
             <p className="font-heading font-black text-5xl text-primary mt-2">
-              FROM {"\u20B9"}120/KIT
+              {"\u20B9"}120/KIT
             </p>
             <p className="font-bold uppercase tracking-wider text-sm mt-2">
               SUBSCRIBER
             </p>
             <ul className="mt-6 space-y-3">
               {[
-                "Base kit from \u20B9120",
-                "Add-ons: +\u20B960 premium, +\u20B960 dal chawal, +\u20B930 extra roti",
+                "Kit from \u20B9120",
+                "Add-ons: +\u20B960 dal chawal, +\u20B930 extra roti",
                 "Earn Ladle Points with every order",
                 "Unlock discounts up to \u20B950/order",
                 "5 tiers: Home Cook \u2192 Master Chef",
@@ -64,8 +64,8 @@ export default function SubscribePage() {
             </p>
             <ul className="mt-6 space-y-3">
               {[
-                "Base kit from \u20B9180",
-                "Add-ons: +\u20B960 premium, +\u20B960 dal chawal, +\u20B930 extra roti",
+                "Kit from \u20B9180",
+                "Add-ons: +\u20B960 dal chawal, +\u20B930 extra roti",
                 "Order any day",
                 "No commitment",
                 "Same quality",

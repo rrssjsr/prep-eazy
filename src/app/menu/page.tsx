@@ -64,13 +64,11 @@ function SkeletonCard() {
 /* ─── Dish Card ─── */
 function DishCard({
   dish,
-  isPremiumView,
 }: {
   dish: DishLocal;
-  isPremiumView: boolean;
 }) {
   const [showDetails, setShowDetails] = useState(false);
-  const displayPrice = isPremiumView ? dish.premiumPrice : dish.basePrice;
+  const displayPrice = dish.basePrice;
 
   return (
     <motion.div
@@ -89,11 +87,6 @@ function DishCard({
         <span className="badge-brutal bg-primary text-white absolute top-4 right-4">
           {dish.day.slice(0, 3).toUpperCase()}
         </span>
-        {isPremiumView && (
-          <span className="badge-brutal bg-secondary text-white absolute top-4 left-4">
-            PREMIUM
-          </span>
-        )}
       </div>
 
       {/* Content */}
@@ -216,7 +209,6 @@ function DishCard({
 /* ─── Page ─── */
 export default function MenuPage() {
   const [activeDay, setActiveDay] = useState<string>("ALL");
-  const [isPremiumView, setIsPremiumView] = useState(false);
   const [dishes, setDishes] = useState<DishLocal[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -283,29 +275,6 @@ export default function MenuPage() {
             ))}
           </div>
 
-          {/* Price toggle */}
-          <div className="flex">
-            <button
-              onClick={() => setIsPremiumView(false)}
-              className={`border-2 border-black font-bold text-xs uppercase tracking-wider px-4 py-2 transition-all duration-150 ${
-                !isPremiumView
-                  ? "bg-primary text-white"
-                  : "bg-white text-black"
-              }`}
-            >
-              BASE {"\u20B9"}120
-            </button>
-            <button
-              onClick={() => setIsPremiumView(true)}
-              className={`border-2 border-black border-l-0 font-bold text-xs uppercase tracking-wider px-4 py-2 transition-all duration-150 ${
-                isPremiumView
-                  ? "bg-primary text-white"
-                  : "bg-white text-black"
-              }`}
-            >
-              PREMIUM {"\u20B9"}180
-            </button>
-          </div>
         </div>
       </section>
 
@@ -327,7 +296,6 @@ export default function MenuPage() {
                 <DishCard
                   key={dish.id}
                   dish={dish}
-                  isPremiumView={isPremiumView}
                 />
               ))}
             </motion.div>

@@ -29,7 +29,7 @@ const steps = [
   },
   {
     location: "DINNER",
-    text: "25 minutes. Dinner made by you.",
+    text: "12\u201315 minutes. Dinner made by you.",
   },
 ];
 
@@ -80,7 +80,7 @@ export default function HowItWorksPage() {
       {/* ── Hero ── */}
       <section className="py-20 bg-bg text-center max-w-4xl mx-auto px-6">
         <h1 className="font-heading font-black text-6xl max-lg:text-3xl">
-          From box to plate in 25 minutes.
+          From box to plate in 12&ndash;15 minutes.
         </h1>
         <p className="text-grey text-xl mt-4">
           Here&apos;s exactly what happens.

@@ -225,7 +225,6 @@ export default function AdminPage() {
       "Customer",
       "Phone",
       "Dish",
-      "Premium Upgrade",
       "Dal Chawal Add-on",
       "Extra Roti",
       "Amount",
@@ -241,7 +240,6 @@ export default function AdminPage() {
       o.customer_name || o.customer?.name || "—",
       o.customer_phone || o.customer?.phone || "—",
       o.dish?.name || "—",
-      o.premium_upgrade ? "Yes" : "No",
       o.dal_chawal_addon ? "Yes" : "No",
       o.extra_roti ? "Yes" : "No",
       `₹${o.total_price}`,
@@ -705,11 +703,6 @@ export default function AdminPage() {
                       </td>
                       <td className="p-3">
                         <div className="flex flex-wrap gap-1">
-                          {order.premium_upgrade && (
-                            <span className="badge-brutal text-xs bg-primary text-white">
-                              PREMIUM
-                            </span>
-                          )}
                           {order.dal_chawal_addon && (
                             <span className="badge-brutal text-xs bg-secondary">
                               DAL-CHAWAL
@@ -720,8 +713,7 @@ export default function AdminPage() {
                               ROTI
                             </span>
                           )}
-                          {!order.premium_upgrade &&
-                            !order.dal_chawal_addon &&
+                          {!order.dal_chawal_addon &&
                             !order.extra_roti && (
                               <span className="text-xs text-grey">—</span>
                             )}
@@ -815,11 +807,6 @@ export default function AdminPage() {
                     <span className="text-sm font-medium">
                       {order.dish?.name || "—"}
                     </span>
-                    {order.premium_upgrade && (
-                      <span className="badge-brutal text-xs bg-primary text-white">
-                        PREMIUM
-                      </span>
-                    )}
                     {order.dal_chawal_addon && (
                       <span className="badge-brutal text-xs bg-secondary">
                         DAL-CHAWAL
@@ -904,7 +891,6 @@ export default function AdminPage() {
                       </span>
                       <span className="text-sm text-grey ml-2">
                         ₹{dish.base_price}
-                        {dish.is_premium && ` / ₹${dish.premium_price}`}
                       </span>
                     </div>
                   </div>
@@ -1134,63 +1120,22 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-xs uppercase tracking-wider mb-1">
-                    Base Price
-                  </label>
-                  <input
-                    className="input-brutal"
-                    type="number"
-                    value={dishForm.base_price || 120}
-                    onChange={(e) =>
-                      setDishForm((prev) => ({
-                        ...prev,
-                        base_price: Number(e.target.value),
-                      }))
-                    }
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-xs uppercase tracking-wider mb-1">
-                    Premium Price
-                  </label>
-                  <input
-                    className="input-brutal"
-                    type="number"
-                    value={dishForm.premium_price || 180}
-                    onChange={(e) =>
-                      setDishForm((prev) => ({
-                        ...prev,
-                        premium_price: Number(e.target.value),
-                      }))
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <label className="font-bold text-xs uppercase tracking-wider">
-                  Is Premium
+              <div>
+                <label className="block font-bold text-xs uppercase tracking-wider mb-1">
+                  Price
                 </label>
-                <button
-                  type="button"
-                  onClick={() =>
+                <input
+                  className="input-brutal"
+                  type="number"
+                  value={dishForm.base_price || 120}
+                  onChange={(e) =>
                     setDishForm((prev) => ({
                       ...prev,
-                      is_premium: !prev.is_premium,
+                      base_price: Number(e.target.value),
+                      premium_price: Number(e.target.value),
                     }))
                   }
-                  className={`w-12 h-6 border-2 border-black relative transition-colors ${
-                    dishForm.is_premium ? "bg-primary" : "bg-gray-200"
-                  }`}
-                >
-                  <div
-                    className={`w-4 h-4 bg-white border-2 border-black absolute top-0.5 transition-all ${
-                      dishForm.is_premium ? "left-5" : "left-0.5"
-                    }`}
-                  />
-                </button>
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">

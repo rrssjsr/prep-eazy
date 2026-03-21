@@ -886,11 +886,6 @@ export default function DashboardPage() {
                         </td>
                         <td className="p-3">
                           <div className="flex flex-wrap gap-1">
-                            {order.premium_upgrade && (
-                              <span className="badge-brutal text-[10px] bg-primary/10 text-primary">
-                                Premium
-                              </span>
-                            )}
                             {order.dal_chawal_addon && (
                               <span className="badge-brutal text-[10px] bg-success/10 text-success">
                                 Dal Chawal
@@ -901,8 +896,7 @@ export default function DashboardPage() {
                                 Extra Roti
                               </span>
                             )}
-                            {!order.premium_upgrade &&
-                              !order.dal_chawal_addon &&
+                            {!order.dal_chawal_addon &&
                               !order.extra_roti && (
                                 <span className="text-xs text-grey">—</span>
                               )}
@@ -968,11 +962,6 @@ export default function DashboardPage() {
                     </div>
                     {/* Add-ons */}
                     <div className="flex flex-wrap gap-1 mt-2">
-                      {order.premium_upgrade && (
-                        <span className="badge-brutal text-[10px] bg-primary/10 text-primary">
-                          Premium
-                        </span>
-                      )}
                       {order.dal_chawal_addon && (
                         <span className="badge-brutal text-[10px] bg-success/10 text-success">
                           Dal Chawal

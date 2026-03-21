@@ -9,8 +9,6 @@ import { getTier } from "@/lib/tiers";
 import { CreditCard, Banknote, Check, Clock, ChefHat, Loader2 } from "lucide-react";
 
 const DELIVERY_SLOT = "5:00 PM – 7:00 PM";
-const BASE_PRICE = 120;
-const PREMIUM_UPGRADE_PRICE = 60;
 const DAL_CHAWAL_PRICE = 60;
 const EXTRA_ROTI_PRICE = 30;
 
@@ -50,7 +48,6 @@ export default function OrderPage() {
   const [pincode, setPincode] = useState("");
   const [pincodeError, setPincodeError] = useState("");
   const [selectedDishId, setSelectedDishId] = useState("");
-  const [premiumUpgrade, setPremiumUpgrade] = useState(false);
   const [dalChawal, setDalChawal] = useState(false);
   const [extraRoti, setExtraRoti] = useState(false);
   const [referralCode, setReferralCode] = useState("");
@@ -91,7 +88,7 @@ export default function OrderPage() {
             carbs: d.carbs || 0,
             fat: d.fat || 0,
             fibre: d.fibre || 0,
-            basePrice: d.base_price || BASE_PRICE,
+            basePrice: d.base_price || 120,
             premiumPrice: d.premium_price || 180,
             isPremium: d.is_premium || false,
             cuisine: d.cuisine || "",
@@ -114,14 +111,15 @@ export default function OrderPage() {
 
   const selectedDish = dishes.find((d) => d.id === selectedDishId);
 
+  const dishPrice = selectedDish?.basePrice || 120;
+
   const { subtotal, total } = useMemo(() => {
-    let sub = BASE_PRICE;
-    if (premiumUpgrade) sub += PREMIUM_UPGRADE_PRICE;
+    let sub = dishPrice;
     if (dalChawal) sub += DAL_CHAWAL_PRICE;
     if (extraRoti) sub += EXTRA_ROTI_PRICE;
     const tot = Math.max(0, sub - tierDiscount);
     return { subtotal: sub, total: tot };
-  }, [premiumUpgrade, dalChawal, extraRoti, tierDiscount]);
+  }, [dishPrice, dalChawal, extraRoti, tierDiscount]);
 
   function handlePincodeChange(val: string) {
     const digits = val.replace(/\D/g, "").slice(0, 6);
@@ -162,8 +160,8 @@ export default function OrderPage() {
           pincode,
           dish_id: selectedDishId,
           order_type: orderType,
-          base_price: BASE_PRICE,
-          premium_upgrade: premiumUpgrade,
+          base_price: dishPrice,
+          premium_upgrade: false,
           dal_chawal_addon: dalChawal,
           extra_roti: extraRoti,
           discount_applied: tierDiscount,
@@ -423,7 +421,7 @@ export default function OrderPage() {
                             <Clock className="w-3 h-3" /> {d.cookTime}min
                           </span>
                           <span className="font-heading font-black text-primary">
-                            &#8377;{BASE_PRICE}
+                            &#8377;{d.basePrice}
                           </span>
                         </div>
                       </div>
@@ -442,29 +440,6 @@ export default function OrderPage() {
                     Customise
                   </label>
                   <div className="space-y-3">
-                    {/* Premium Upgrade */}
-                    <div className="card-brutal p-4">
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <p className="font-bold">Premium Upgrade (+&#8377;{PREMIUM_UPGRADE_PRICE})</p>
-                          <p className="text-xs text-grey mt-0.5">Extra paneer/protein, premium spice blend</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setPremiumUpgrade(!premiumUpgrade)}
-                          className={`w-12 h-6 border-2 border-black relative transition-colors duration-150 flex-shrink-0 ${
-                            premiumUpgrade ? "bg-primary" : "bg-gray-200"
-                          }`}
-                        >
-                          <div
-                            className={`w-4 h-4 bg-white border-2 border-black absolute top-0.5 transition-all duration-150 ${
-                              premiumUpgrade ? "left-[22px]" : "left-0.5"
-                            }`}
-                          />
-                        </button>
-                      </div>
-                    </div>
-
                     {/* Dal Chawal Add-on */}
                     <div className="card-brutal p-4">
                       <div className="flex justify-between items-center">
@@ -662,15 +637,9 @@ export default function OrderPage() {
 
               <div className="space-y-0">
                 <div className="flex justify-between text-sm py-1.5">
-                  <span className="text-grey">Base Kit</span>
-                  <span className="font-medium">&#8377;{BASE_PRICE}</span>
+                  <span className="text-grey">{selectedDish?.name || "Kit"}</span>
+                  <span className="font-medium">&#8377;{dishPrice}</span>
                 </div>
-                {premiumUpgrade && (
-                  <div className="flex justify-between text-sm py-1.5">
-                    <span className="text-grey">Premium Upgrade</span>
-                    <span className="font-medium">+&#8377;{PREMIUM_UPGRADE_PRICE}</span>
-                  </div>
-                )}
                 {dalChawal && (
                   <div className="flex justify-between text-sm py-1.5">
                     <span className="text-grey">Dal Chawal</span>

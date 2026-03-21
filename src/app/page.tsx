@@ -75,7 +75,7 @@ const steps = [
   },
   {
     number: "03",
-    title: "Cook in 25 mins",
+    title: "Cook in 12\u201315 mins",
     description: "Follow the colours. Red first, yellow, orange, green. Done.",
   },
 ];
@@ -174,7 +174,7 @@ export default function Home() {
             >
               <p className="text-lg text-grey max-w-xl mt-6">
                 Pre-measured. Pre-washed. Colour-coded. Everything ready in your
-                box &mdash; you just cook. Dinner in 25 minutes, made by you.
+                box &mdash; you just cook. Dinner in 12&ndash;15 minutes, made by you.
               </p>
 
               {/* CTAs */}
@@ -361,11 +361,6 @@ export default function Home() {
                   <span className="badge-brutal bg-primary text-white absolute top-3 right-3">
                     {dish.day}
                   </span>
-                  {dish.isPremium && (
-                    <span className="badge-brutal bg-secondary text-white absolute top-3 left-3">
-                      PREMIUM
-                    </span>
-                  )}
                 </div>
 
                 {/* Content */}
@@ -392,7 +387,7 @@ export default function Home() {
                   {/* Price */}
                   <div className="mt-3">
                     <span className="font-heading font-bold text-xl text-primary">
-                      FROM &#8377;120
+                      &#8377;{dish.basePrice}
                     </span>
                   </div>
 
@@ -520,20 +515,17 @@ export default function Home() {
           </p>
 
           <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto mt-12">
-            {/* Base Kit */}
+            {/* Kit Price */}
             <div className="bg-white border-2 border-black p-8 shadow-brutal">
-              <span className="badge-brutal bg-primary text-white mb-4 inline-block">
-                BASE KIT
-              </span>
               <p className="font-heading font-black text-4xl text-primary">
-                FROM &#8377;120/KIT
+                &#8377;120/KIT
               </p>
               <ul className="mt-6 space-y-3 text-sm text-grey">
                 {[
                   "Pre-measured ingredients",
                   "Colour-coded pouches",
                   "Step-by-step card",
-                  "25 min cook time",
+                  "12\u201315 min cook time",
                 ].map((item) => (
                   <li key={item}>
                     <span className="text-primary mr-2">&rarr;</span>
@@ -559,7 +551,6 @@ export default function Home() {
               </p>
               <ul className="mt-6 space-y-3 text-sm text-white/70">
                 {[
-                  "+\u20B960 Premium upgrade",
                   "+\u20B960 Dal chawal add-on",
                   "+\u20B930 Extra roti pack",
                 ].map((item) => (
