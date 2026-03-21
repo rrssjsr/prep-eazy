@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { dishes as fallbackDishes, Dish as LocalDish } from "@/data/dishes";
+import { dishes as fallbackDishes, DishLocal } from "@/data/dishes";
 import { Dish as SupaDish } from "@/lib/types";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -11,12 +11,12 @@ import { ChevronDown } from "lucide-react";
 const days = ["ALL", "MON", "TUE", "WED", "THU", "FRI"] as const;
 
 /* Map Supabase dish row to the local Dish shape used by the card */
-function mapSupaDish(d: SupaDish): LocalDish {
+function mapSupaDish(d: SupaDish): DishLocal {
   return {
     id: d.slug,
     name: d.name,
+    slug: d.slug,
     day: d.day_of_week,
-    dayShort: d.day_of_week.slice(0, 3),
     description: d.description,
     cookTime: d.cook_time_mins,
     calories: d.calories,
@@ -24,8 +24,9 @@ function mapSupaDish(d: SupaDish): LocalDish {
     carbs: d.carbs_g,
     fat: d.fat_g,
     fibre: d.fibre_g,
-    priceSubscriber: d.price_subscriber,
-    priceStandard: d.price_standard,
+    basePrice: d.base_price,
+    premiumPrice: d.premium_price,
+    isPremium: d.is_premium,
     cuisine: d.cuisine,
     difficulty: d.difficulty,
     serves: d.serves,
@@ -63,12 +64,13 @@ function SkeletonCard() {
 /* ─── Dish Card ─── */
 function DishCard({
   dish,
-  isSubscriber,
+  isPremiumView,
 }: {
-  dish: LocalDish;
-  isSubscriber: boolean;
+  dish: DishLocal;
+  isPremiumView: boolean;
 }) {
   const [showDetails, setShowDetails] = useState(false);
+  const displayPrice = isPremiumView ? dish.premiumPrice : dish.basePrice;
 
   return (
     <motion.div
@@ -85,8 +87,13 @@ function DishCard({
           {dish.name}
         </span>
         <span className="badge-brutal bg-primary text-white absolute top-4 right-4">
-          {dish.dayShort.toUpperCase()}
+          {dish.day.slice(0, 3).toUpperCase()}
         </span>
+        {isPremiumView && (
+          <span className="badge-brutal bg-secondary text-white absolute top-4 left-4">
+            PREMIUM
+          </span>
+        )}
       </div>
 
       {/* Content */}
@@ -144,24 +151,15 @@ function DishCard({
 
         {/* Price */}
         <div className="mt-4">
-          {isSubscriber ? (
-            <div className="flex items-baseline gap-2">
-              <span className="text-primary text-xl font-black">
-                {"\u20B9"}{dish.priceSubscriber}
-              </span>
-              <span className="text-grey text-sm line-through">
-                {"\u20B9"}{dish.priceStandard}
-              </span>
-              <span className="badge-brutal bg-success text-white text-xs">
-                SAVE {"\u20B9"}{dish.priceStandard - dish.priceSubscriber}
-              </span>
-            </div>
-          ) : (
-            <span className="text-xl font-black">
-              {"\u20B9"}{dish.priceStandard}
-            </span>
-          )}
+          <span className="text-primary text-xl font-black">
+            {"\u20B9"}{displayPrice}
+          </span>
         </div>
+
+        {/* Add-ons */}
+        <p className="text-grey text-xs mt-1">
+          ADD-ONS AVAILABLE: +{"\u20B9"}60 Dal Chawal &middot; +{"\u20B9"}30 Extra Roti
+        </p>
 
         {/* CTA */}
         <Link
@@ -218,8 +216,8 @@ function DishCard({
 /* ─── Page ─── */
 export default function MenuPage() {
   const [activeDay, setActiveDay] = useState<string>("ALL");
-  const [isSubscriber, setIsSubscriber] = useState(true);
-  const [dishes, setDishes] = useState<LocalDish[]>([]);
+  const [isPremiumView, setIsPremiumView] = useState(false);
+  const [dishes, setDishes] = useState<DishLocal[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -250,7 +248,7 @@ export default function MenuPage() {
     activeDay === "ALL"
       ? dishes
       : dishes.filter(
-          (d) => d.dayShort.toUpperCase() === activeDay
+          (d) => d.day.slice(0, 3).toUpperCase() === activeDay
         );
 
   return (
@@ -288,24 +286,24 @@ export default function MenuPage() {
           {/* Price toggle */}
           <div className="flex">
             <button
-              onClick={() => setIsSubscriber(true)}
+              onClick={() => setIsPremiumView(false)}
               className={`border-2 border-black font-bold text-xs uppercase tracking-wider px-4 py-2 transition-all duration-150 ${
-                isSubscriber
+                !isPremiumView
                   ? "bg-primary text-white"
                   : "bg-white text-black"
               }`}
             >
-              {"\u20B9"}149 SUBSCRIBER
+              BASE {"\u20B9"}120
             </button>
             <button
-              onClick={() => setIsSubscriber(false)}
+              onClick={() => setIsPremiumView(true)}
               className={`border-2 border-black border-l-0 font-bold text-xs uppercase tracking-wider px-4 py-2 transition-all duration-150 ${
-                !isSubscriber
+                isPremiumView
                   ? "bg-primary text-white"
                   : "bg-white text-black"
               }`}
             >
-              {"\u20B9"}179 STANDARD
+              PREMIUM {"\u20B9"}180
             </button>
           </div>
         </div>
@@ -329,7 +327,7 @@ export default function MenuPage() {
                 <DishCard
                   key={dish.id}
                   dish={dish}
-                  isSubscriber={isSubscriber}
+                  isPremiumView={isPremiumView}
                 />
               ))}
             </motion.div>

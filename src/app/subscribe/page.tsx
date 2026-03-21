@@ -9,7 +9,7 @@ export default function SubscribePage() {
           CHOOSE YOUR PLAN
         </h1>
         <p className="text-grey text-lg mt-4">
-          Save {"\u20B9"}30 per kit. No lock-in.
+          Earn points. Unlock discounts. Level up your cooking.
         </p>
       </section>
 
@@ -22,19 +22,22 @@ export default function SubscribePage() {
               BEST VALUE
             </span>
             <p className="font-heading font-black text-5xl text-primary mt-2">
-              {"\u20B9"}149/KIT
+              FROM {"\u20B9"}120/KIT
             </p>
             <p className="font-bold uppercase tracking-wider text-sm mt-2">
               SUBSCRIBER
             </p>
             <ul className="mt-6 space-y-3">
               {[
-                "Save \u20B930 per kit vs one-time",
+                "Base kit from \u20B9120",
+                "Add-ons: +\u20B960 premium, +\u20B960 dal chawal, +\u20B930 extra roti",
+                "Earn Ladle Points with every order",
+                "Unlock discounts up to \u20B950/order",
+                "5 tiers: Home Cook \u2192 Master Chef",
                 "3 kits/week (Mon\u2013Fri)",
                 "Menu confirmed Monday via WhatsApp",
                 "Pause anytime \u2014 1 message",
                 "No lock-in, no app",
-                "Streak tracking",
                 "Priority delivery",
               ].map((benefit) => (
                 <li key={benefit} className="flex items-start gap-2 text-sm">
@@ -54,13 +57,15 @@ export default function SubscribePage() {
           {/* Standard */}
           <div className="card-brutal p-8">
             <p className="font-heading font-black text-5xl">
-              {"\u20B9"}179/KIT
+              {"\u20B9"}180/KIT
             </p>
             <p className="font-bold uppercase tracking-wider text-sm mt-2">
               STANDARD
             </p>
             <ul className="mt-6 space-y-3">
               {[
+                "Base kit from \u20B9180",
+                "Add-ons: +\u20B960 premium, +\u20B960 dal chawal, +\u20B930 extra roti",
                 "Order any day",
                 "No commitment",
                 "Same quality",
@@ -103,18 +108,18 @@ export default function SubscribePage() {
                 LADLE POINTS
               </h3>
               <p className="text-white/60 text-sm mt-2">
-                1 point per kit. 10 = {"\u20B9"}50 off.
+                Earn Ladle Points with every order. Unlock discounts up to {"\u20B9"}50/order across 5 tiers.
               </p>
             </div>
 
-            {/* Community */}
+            {/* Tier System */}
             <div className="border-2 border-white/20 p-8 text-center">
-              <span className="text-5xl block">{"\uD83D\uDCAC"}</span>
+              <span className="text-5xl block">{"\uD83C\uDFC6"}</span>
               <h3 className="font-heading font-bold text-xl text-white mt-4">
-                COMMUNITY
+                5-TIER REWARDS
               </h3>
               <p className="text-white/60 text-sm mt-2">
-                WhatsApp group after 2nd order.
+                Home Cook {"\u2192"} Kitchen Pro {"\u2192"} Sous Chef {"\u2192"} Head Chef {"\u2192"} Master Chef. Each tier unlocks bigger discounts.
               </p>
             </div>
           </div>

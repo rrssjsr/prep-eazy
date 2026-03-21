@@ -10,6 +10,8 @@ const navLinks = [
   { label: "Menu", href: "/menu" },
   { label: "How it works", href: "/how-it-works" },
   { label: "Subscribe", href: "/subscribe" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export default function Navbar() {

@@ -1,96 +1,92 @@
 "use client";
-
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  ReactNode,
-} from "react";
-import { User } from "@supabase/supabase-js";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
+import { User } from "@supabase/supabase-js";
 
-export type Customer = {
+interface Customer {
   id: string;
   name: string;
   phone: string;
+  email: string | null;
   pincode: string | null;
+  address: string | null;
   is_subscriber: boolean;
   ladle_points: number;
   streak_count: number;
-};
+  referral_code: string;
+  referred_by: string | null;
+  birthday_month: number | null;
+}
 
-type AuthContextType = {
+interface AuthContextType {
   user: User | null;
   customer: Customer | null;
   loading: boolean;
-  signInWithOtp: (phone: string) => Promise<void>;
-  verifyOtp: (phone: string, token: string) => Promise<void>;
+  signInWithOtp: (phone: string) => Promise<{ error: Error | null }>;
+  verifyOtp: (phone: string, token: string) => Promise<{ error: Error | null }>;
+  signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signUpWithEmail: (email: string, password: string, name: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
-};
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-async function fetchOrCreateCustomer(user: User): Promise<Customer | null> {
-  if (!user.phone) return null;
-
-  const { data: existing, error: fetchError } = await supabase
-    .from("customers")
-    .select("*")
-    .eq("phone", user.phone)
-    .single();
-
-  if (existing && !fetchError) {
-    return existing as Customer;
-  }
-
-  // Customer not found — create a new row
-  const { data: created, error: insertError } = await supabase
-    .from("customers")
-    .insert({
-      name: "",
-      phone: user.phone,
-      pincode: null,
-      is_subscriber: false,
-      ladle_points: 0,
-      streak_count: 0,
-    })
-    .select()
-    .single();
-
-  if (insertError) {
-    console.error("Failed to create customer:", insertError);
-    return null;
-  }
-
-  return created as Customer;
+  refreshCustomer: () => Promise<void>;
 }
+
+const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Fetch customer whenever user changes
-  useEffect(() => {
-    if (user) {
-      fetchOrCreateCustomer(user).then(setCustomer);
-    } else {
-      setCustomer(null);
-    }
-  }, [user]);
+  async function fetchOrCreateCustomer(u: User) {
+    const phone = u.phone || "";
+    const email = u.email || "";
+    const name = u.user_metadata?.name || "";
 
-  // Check session on mount + listen for auth changes
+    // Try phone first, then email
+    let query = supabase.from("customers").select("*");
+    if (phone) {
+      query = query.eq("phone", phone);
+    } else if (email) {
+      query = query.eq("email", email);
+    }
+
+    const { data } = await query.single();
+    if (data) {
+      setCustomer(data);
+      return;
+    }
+
+    // Create new customer
+    const newCustomer: Record<string, unknown> = { name };
+    if (phone) newCustomer.phone = phone;
+    if (email) newCustomer.email = email;
+
+    const { data: created } = await supabase
+      .from("customers")
+      .insert(newCustomer)
+      .select()
+      .single();
+    if (created) setCustomer(created);
+  }
+
+  async function refreshCustomer() {
+    if (user) await fetchOrCreateCustomer(user);
+  }
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
+      if (session?.user) {
+        setUser(session.user);
+        fetchOrCreateCustomer(session.user);
+      }
       setLoading(false);
     });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const u = session?.user || null;
+      setUser(u);
+      if (u) fetchOrCreateCustomer(u);
+      else setCustomer(null);
     });
 
     return () => subscription.unsubscribe();
@@ -98,38 +94,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithOtp = async (phone: string) => {
     const { error } = await supabase.auth.signInWithOtp({ phone });
-    if (error) throw error;
+    return { error: error as Error | null };
   };
 
   const verifyOtp = async (phone: string, token: string) => {
-    const { error } = await supabase.auth.verifyOtp({
-      phone,
-      token,
-      type: "sms",
+    const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
+    return { error: error as Error | null };
+  };
+
+  const signInWithEmail = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return { error: error as Error | null };
+  };
+
+  const signUpWithEmail = async (email: string, password: string, name: string) => {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { name } },
     });
-    if (error) throw error;
+    return { error: error as Error | null };
   };
 
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
+    await supabase.auth.signOut();
     setUser(null);
     setCustomer(null);
   };
 
   return (
-    <AuthContext.Provider
-      value={{ user, customer, loading, signInWithOtp, verifyOtp, signOut }}
-    >
+    <AuthContext.Provider value={{ user, customer, loading, signInWithOtp, verifyOtp, signInWithEmail, signUpWithEmail, signOut, refreshCustomer }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+  return ctx;
 }

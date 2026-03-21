@@ -99,8 +99,8 @@ export default function Home() {
         const mapped = data.map((d: Record<string, unknown>) => ({
           id: d.slug || d.id,
           name: d.name,
+          slug: d.slug,
           day: d.day_of_week,
-          dayShort: (d.day_of_week as string)?.slice(0, 3),
           description: d.description,
           cookTime: d.cook_time_mins,
           calories: d.calories,
@@ -108,8 +108,9 @@ export default function Home() {
           carbs: d.carbs_g,
           fat: d.fat_g,
           fibre: d.fibre_g,
-          priceSubscriber: d.price_subscriber,
-          priceStandard: d.price_standard,
+          basePrice: d.base_price,
+          premiumPrice: d.premium_price,
+          isPremium: d.is_premium,
           cuisine: d.cuisine,
           difficulty: d.difficulty,
           serves: d.serves,
@@ -360,6 +361,11 @@ export default function Home() {
                   <span className="badge-brutal bg-primary text-white absolute top-3 right-3">
                     {dish.day}
                   </span>
+                  {dish.isPremium && (
+                    <span className="badge-brutal bg-secondary text-white absolute top-3 left-3">
+                      PREMIUM
+                    </span>
+                  )}
                 </div>
 
                 {/* Content */}
@@ -386,10 +392,7 @@ export default function Home() {
                   {/* Price */}
                   <div className="mt-3">
                     <span className="font-heading font-bold text-xl text-primary">
-                      &#8377;{dish.priceSubscriber}
-                    </span>
-                    <span className="text-grey line-through ml-2 text-sm">
-                      &#8377;{dish.priceStandard}
+                      FROM &#8377;120
                     </span>
                   </div>
 
@@ -517,21 +520,20 @@ export default function Home() {
           </p>
 
           <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto mt-12">
-            {/* Subscriber */}
+            {/* Base Kit */}
             <div className="bg-white border-2 border-black p-8 shadow-brutal">
-              <p className="font-heading font-black text-4xl text-primary">
-                &#8377;149/KIT
-              </p>
-              <span className="badge-brutal bg-primary text-white mt-2 inline-block">
-                SUBSCRIBER
+              <span className="badge-brutal bg-primary text-white mb-4 inline-block">
+                BASE KIT
               </span>
+              <p className="font-heading font-black text-4xl text-primary">
+                FROM &#8377;120/KIT
+              </p>
               <ul className="mt-6 space-y-3 text-sm text-grey">
                 {[
-                  "Save \u20B930/kit",
-                  "3 kits/week",
-                  "Pause anytime",
-                  "No lock-in",
-                  "Priority delivery",
+                  "Pre-measured ingredients",
+                  "Colour-coded pouches",
+                  "Step-by-step card",
+                  "25 min cook time",
                 ].map((item) => (
                   <li key={item}>
                     <span className="text-primary mr-2">&rarr;</span>
@@ -540,36 +542,38 @@ export default function Home() {
                 ))}
               </ul>
               <Link
-                href="/subscribe"
+                href="/order"
                 className="btn-primary w-full text-center mt-6 block"
               >
-                SUBSCRIBE NOW
+                ORDER NOW
               </Link>
             </div>
 
-            {/* One-time */}
+            {/* Add-ons */}
             <div className="border-2 border-white/30 p-8 text-white">
-              <p className="font-heading font-black text-4xl">
-                &#8377;179/KIT
-              </p>
-              <span className="badge-brutal bg-white/10 text-white border-white/30 mt-2 inline-block">
-                ONE-TIME
+              <span className="badge-brutal bg-white/10 text-white border-white/30 mb-4 inline-block">
+                ADD-ONS
               </span>
+              <p className="font-heading font-black text-4xl">
+                CUSTOMISE
+              </p>
               <ul className="mt-6 space-y-3 text-sm text-white/70">
-                {["No commitment", "Same quality", "Order any day"].map(
-                  (item) => (
-                    <li key={item}>
-                      <span className="text-white mr-2">&rarr;</span>
-                      {item}
-                    </li>
-                  )
-                )}
+                {[
+                  "+\u20B960 Premium upgrade",
+                  "+\u20B960 Dal chawal add-on",
+                  "+\u20B930 Extra roti pack",
+                ].map((item) => (
+                  <li key={item}>
+                    <span className="text-white mr-2">&rarr;</span>
+                    {item}
+                  </li>
+                ))}
               </ul>
               <Link
                 href="/order"
                 className="border-2 border-white text-white px-6 py-3 font-bold uppercase tracking-wider text-center block mt-6 hover:bg-white hover:text-secondary transition"
               >
-                ORDER A KIT
+                CUSTOMISE YOUR KIT
               </Link>
             </div>
           </div>

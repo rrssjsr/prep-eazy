@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import Razorpay from "razorpay";
 
 export async function POST(req: NextRequest) {
   const { amount, dish_name, customer_name } = await req.json();
@@ -7,13 +6,19 @@ export async function POST(req: NextRequest) {
   const key_id = process.env.RAZORPAY_KEY_ID;
   const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
+  // Demo mode — no real Razorpay keys
   if (!key_id || !key_secret) {
-    return NextResponse.json(
-      { error: "Razorpay not configured" },
-      { status: 503 }
-    );
+    return NextResponse.json({
+      id: "demo_order_" + Date.now(),
+      amount,
+      currency: "INR",
+      status: "created",
+      demo: true,
+    });
   }
 
+  // Real Razorpay mode
+  const Razorpay = (await import("razorpay")).default;
   const razorpay = new Razorpay({ key_id, key_secret });
 
   const order = await razorpay.orders.create({
