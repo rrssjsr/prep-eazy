@@ -29,7 +29,7 @@ export const dishes: DishLocal[] = [
     day: "Monday",
     description:
       "Restaurant-style toor dal with smoky tadka. Dal arrives pre-soaked overnight — you pressure-cook it fresh yourself (3 whistles). Genuinely home-cooked dal, not reheated.",
-    cookTime: 30,
+    cookTime: 15,
     calories: 410,
     protein: 22,
     carbs: 48,
@@ -57,7 +57,7 @@ export const dishes: DishLocal[] = [
     day: "Tuesday",
     description:
       "Creamy tomato-butter gravy with fresh paneer cubes. The base arrives pre-chopped raw — you sauté it yourself. Pre-mixed butter masala spice blend included.",
-    cookTime: 22,
+    cookTime: 15,
     calories: 520,
     protein: 18,
     carbs: 38,
@@ -85,7 +85,7 @@ export const dishes: DishLocal[] = [
     day: "Wednesday",
     description:
       "Weekend favourite on a weeknight. Chickpeas pre-soaked overnight — you cook them fresh in the masala. Bhature dough pre-portioned and ready to roll and fry.",
-    cookTime: 35,
+    cookTime: 15,
     calories: 560,
     protein: 19,
     carbs: 72,
@@ -113,7 +113,7 @@ export const dishes: DishLocal[] = [
     day: "Thursday",
     description:
       "Iron-rich spinach gravy with paneer. Spinach arrives pre-blanched and puréed — the hardest part is already done. High protein, nutritionist's favourite.",
-    cookTime: 22,
+    cookTime: 15,
     calories: 480,
     protein: 20,
     carbs: 32,
@@ -141,7 +141,7 @@ export const dishes: DishLocal[] = [
     day: "Friday",
     description:
       "The budget hero. Comforting potato and peas curry — simple, fast, filling. Pre-peeled and cubed potatoes, pre-shelled peas. The dish students order most.",
-    cookTime: 22,
+    cookTime: 15,
     calories: 380,
     protein: 11,
     carbs: 52,
