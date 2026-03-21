@@ -52,12 +52,12 @@ export default function Footer() {
             <ul>
               <li className="mb-2">
                 <a
-                  href="https://wa.me/919XXXXXXXXX?text=Hi%20Prep-Eazy!"
+                  href="https://wa.me/919152130333?text=Hi%20Prep-Eazy!"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white/80 text-sm hover:text-primary transition-colors"
                 >
-                  WhatsApp: +91 9XXXXXXXXX
+                  WhatsApp: +91 91521 30333
                 </a>
               </li>
               <li className="mb-2">

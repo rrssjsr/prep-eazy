@@ -1038,7 +1038,7 @@ export default function DashboardPage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-3 mt-4">
                 <a
-                  href="https://wa.me/919876543210?text=Hi%2C%20I%27d%20like%20to%20pause%20my%20subscription"
+                  href="https://wa.me/919152130333?text=Hi%2C%20I%27d%20like%20to%20pause%20my%20subscription"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-outline text-sm flex items-center gap-2"
@@ -1046,7 +1046,7 @@ export default function DashboardPage() {
                   <Pause size={16} /> PAUSE
                 </a>
                 <a
-                  href="https://wa.me/919876543210?text=Hi%2C%20I%27d%20like%20to%20change%20my%20delivery%20days"
+                  href="https://wa.me/919152130333?text=Hi%2C%20I%27d%20like%20to%20change%20my%20delivery%20days"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-outline text-sm flex items-center gap-2"

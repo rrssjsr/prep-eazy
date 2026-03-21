@@ -229,7 +229,7 @@ export default function MenuPage() {
           .eq("is_available", true)
           .order("day_of_week");
 
-        if (error || !data || data.length === 0) {
+        if (error || !data || data.length === 0 || !data[0].base_price) {
           setDishes(fallbackDishes);
         } else {
           setDishes((data as SupaDish[]).map(mapSupaDish));

@@ -46,7 +46,7 @@ export default function ContactPage() {
               WHATSAPP
             </p>
             <p className="font-heading font-bold text-2xl text-primary">
-              +91 9XXXXXXXXX
+              +91 91521 30333
             </p>
             <p className="text-grey text-sm">Fastest way to reach us</p>
           </div>
@@ -127,7 +127,7 @@ export default function ContactPage() {
           Message us on WhatsApp
         </h2>
         <Link
-          href="https://wa.me/919XXXXXXXXX"
+          href="https://wa.me/919152130333"
           target="_blank"
           rel="noopener noreferrer"
           className="btn-primary mt-6 inline-block"
