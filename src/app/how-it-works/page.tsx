@@ -3,83 +3,68 @@
 import { useState } from "react";
 import { dishes } from "@/data/dishes";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import {
-  ChevronDown,
-  ShoppingCart,
-  ChefHat,
-  Truck,
-  UtensilsCrossed,
-  Camera,
-  Sunrise,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 /* ─── Timeline steps ─── */
 const steps = [
   {
-    location: "Our kitchen, 6am",
-    text: "We buy from APMC Vashi wholesale market at 6am. Freshest produce, lowest cost.",
-    icon: Sunrise,
+    location: "OUR KITCHEN, 6AM",
+    text: "We buy from APMC Vashi wholesale market. Freshest produce, lowest cost.",
   },
   {
-    location: "Our kitchen, 7am\u20132pm",
-    text: "Everything washed, peeled, chopped, measured, packed into colour-coded pouches. Sealed for 3\u20134 day freshness.",
-    icon: ChefHat,
+    location: "OUR KITCHEN, 7AM\u20132PM",
+    text: "Everything washed, peeled, chopped, measured, packed into colour-coded pouches.",
   },
   {
-    location: "Your order",
-    text: "You WhatsApp us before 11am. 30-second confirmation. That\u2019s the whole order process.",
-    icon: ShoppingCart,
+    location: "YOUR ORDER",
+    text: "You WhatsApp us before 11am. 30-second confirmation.",
   },
   {
-    location: "Delivery, 5\u20137pm",
-    text: "Your kit arrives. Cold-chain maintained throughout. Thermal label with dish name, date, FSSAI number.",
-    icon: Truck,
+    location: "DELIVERY, 5\u20137PM",
+    text: "Your kit arrives. Cold-chain maintained throughout.",
   },
   {
-    location: "Your kitchen, evening",
-    text: "Open box. Follow colours. Red pouch first, yellow second, orange third, green to finish.",
-    icon: UtensilsCrossed,
+    location: "YOUR KITCHEN",
+    text: "Open box. Follow colours. Red first, yellow, orange, green.",
   },
   {
-    location: "Dinner",
-    text: "25 minutes. Dinner made by you. Photograph it and send it to us.",
-    icon: Camera,
+    location: "DINNER",
+    text: "25 minutes. Dinner made by you.",
   },
 ];
 
 /* ─── FAQ data ─── */
 const faqs = [
   {
-    q: "Do I need any cooking equipment?",
+    q: "DO I NEED ANY COOKING EQUIPMENT?",
     a: "A stove, a pan, and a pressure cooker (for dal). That\u2019s it. Everything else is in the box.",
   },
   {
-    q: "How fresh are the ingredients?",
+    q: "HOW FRESH ARE THE INGREDIENTS?",
     a: "Bought at APMC Vashi the same morning. Pre-washed, sealed, and delivered within hours. Stays fresh 3\u20134 days in the fridge.",
   },
   {
-    q: "What if I\u2019ve never cooked before?",
+    q: "WHAT IF I\u2019VE NEVER COOKED BEFORE?",
     a: "That\u2019s exactly who this is for. Colour-coded pouches + step-by-step instruction card. If you can boil water, you can cook these kits.",
   },
   {
-    q: "How long does delivery take?",
+    q: "HOW LONG DOES DELIVERY TAKE?",
     a: "Order by 11am, delivered between 5\u20137pm the same day. Currently serving select areas in Andheri East.",
   },
   {
-    q: "Can I pause or cancel my subscription?",
+    q: "CAN I PAUSE OR CANCEL MY SUBSCRIPTION?",
     a: "Yes. One WhatsApp message. No questions, no lock-in, no cancellation fee.",
   },
   {
-    q: "What areas do you deliver to?",
+    q: "WHAT AREAS DO YOU DELIVER TO?",
     a: "Currently: Andheri East. Expanding to Powai, Vile Parle, and Bandra in the coming weeks.",
   },
   {
-    q: "Is everything really vegetarian?",
+    q: "IS EVERYTHING REALLY VEGETARIAN?",
     a: "100%. Every single ingredient, every single kit. FSSAI certified vegetarian facility.",
   },
   {
-    q: "What\u2019s the FSSAI compliance status?",
+    q: "WHAT\u2019S THE FSSAI COMPLIANCE STATUS?",
     a: "Fully compliant. FSSAI licence number displayed on every kit and on our website footer.",
   },
 ];
@@ -93,106 +78,69 @@ export default function HowItWorksPage() {
   return (
     <>
       {/* ── Hero ── */}
-      <section className="py-20 text-center max-w-4xl mx-auto px-4">
-        <h1 className="font-heading text-[64px] max-lg:text-[36px] text-secondary font-bold leading-tight">
+      <section className="py-20 bg-bg text-center max-w-4xl mx-auto px-6">
+        <h1 className="font-heading font-black text-6xl max-lg:text-3xl">
           From box to plate in 25 minutes.
         </h1>
         <p className="text-grey text-xl mt-4">
-          Here&apos;s exactly what happens&nbsp;&mdash; in your kitchen and ours.
+          Here&apos;s exactly what happens.
         </p>
       </section>
 
       {/* ── Timeline ── */}
-      <section className="max-w-4xl mx-auto px-4 py-16">
+      <section className="max-w-3xl mx-auto px-6 py-16">
         <div className="relative">
-          {/* Center line (desktop only) */}
-          <div className="hidden md:block absolute left-1/2 -translate-x-1/2 w-0.5 bg-primary/20 h-full top-0" />
+          {/* Vertical thick black line */}
+          <div className="absolute left-6 top-0 w-1 bg-black h-full" />
 
-          <div className="flex flex-col gap-12 md:gap-16">
-            {steps.map((step, i) => {
-              const isLeft = i % 2 === 0;
-              const Icon = step.icon;
+          <div className="flex flex-col">
+            {steps.map((step, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.4, delay: i * 0.08 }}
+                className="relative pl-16 pb-12"
+              >
+                {/* Dot */}
+                <div className="absolute left-4 top-1 w-5 h-5 bg-primary border-2 border-black" />
 
-              return (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.5, delay: i * 0.08 }}
-                  className="relative md:grid md:grid-cols-2 md:gap-12 items-center"
-                >
-                  {/* Step dot on center line (desktop) */}
-                  <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-primary items-center justify-center text-white text-xs font-bold z-10">
-                    {i + 1}
-                  </div>
+                {/* Location label */}
+                <span className="badge-brutal bg-bg text-xs mb-2 inline-block">
+                  {step.location}
+                </span>
 
-                  {/* Left card or spacer */}
-                  {isLeft ? (
-                    <>
-                      <div className="md:text-right">
-                        <div className="bg-white rounded-standard shadow-card p-6">
-                          <div className="flex items-center gap-3 md:justify-end mb-3">
-                            <span className="md:hidden w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                              {i + 1}
-                            </span>
-                            <Icon size={20} className="text-primary" />
-                            <span className="text-xs font-semibold text-primary uppercase tracking-wide">
-                              {step.location}
-                            </span>
-                          </div>
-                          <p className="text-secondary leading-relaxed">
-                            {step.text}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="hidden md:block" />
-                    </>
-                  ) : (
-                    <>
-                      <div className="hidden md:block" />
-                      <div>
-                        <div className="bg-white rounded-standard shadow-card p-6">
-                          <div className="flex items-center gap-3 mb-3">
-                            <span className="md:hidden w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                              {i + 1}
-                            </span>
-                            <Icon size={20} className="text-primary" />
-                            <span className="text-xs font-semibold text-primary uppercase tracking-wide">
-                              {step.location}
-                            </span>
-                          </div>
-                          <p className="text-secondary leading-relaxed">
-                            {step.text}
-                          </p>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </motion.div>
-              );
-            })}
+                {/* Description */}
+                <p className="text-grey leading-relaxed mt-2">
+                  {step.text}
+                </p>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── Colour System Interactive Demo ── */}
-      <section className="py-20 bg-secondary text-white">
-        <div className="max-w-4xl mx-auto px-4">
-          <h2 className="font-heading text-4xl font-bold text-center text-white mb-10">
-            See what&apos;s inside each kit
+      {/* ── Colour Demo ── */}
+      <section className="py-20 bg-black text-white">
+        <div className="max-w-4xl mx-auto px-6">
+          <p className="uppercase tracking-[0.2em] text-xs text-white/50 font-bold text-center mb-2">
+            SEE WHAT&apos;S INSIDE
+          </p>
+          <h2 className="font-heading font-black text-5xl max-lg:text-3xl text-center text-white mb-12">
+            Each kit, decoded
           </h2>
 
-          {/* Dish selector buttons */}
+          {/* Dish selector */}
           <div className="flex flex-wrap justify-center gap-2 mb-10">
             {dishes.map((dish) => (
               <button
                 key={dish.id}
                 onClick={() => setActiveDish(dish.id)}
-                className={`rounded-pill px-5 py-2 text-sm font-semibold transition ${
+                className={`border-2 border-white/30 font-bold text-xs uppercase tracking-wider px-4 py-2 transition-all duration-150 ${
                   activeDish === dish.id
-                    ? "bg-primary text-white"
-                    : "bg-white/10 text-white/80 hover:bg-white/20"
+                    ? "bg-primary text-white border-primary"
+                    : "bg-transparent text-white hover:bg-white/10"
                 }`}
               >
                 {dish.name}
@@ -200,7 +148,7 @@ export default function HowItWorksPage() {
             ))}
           </div>
 
-          {/* Pouches display */}
+          {/* Pouches grid */}
           <AnimatePresence mode="wait">
             <motion.div
               key={activeDish}
@@ -208,64 +156,58 @@ export default function HowItWorksPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.3 }}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+              className="grid grid-cols-2 lg:grid-cols-4 gap-4"
             >
               {currentDish.pouches.map((pouch, i) => (
                 <div
                   key={i}
-                  className="rounded-xl p-6 bg-white/10 border-2"
-                  style={{ borderColor: pouch.color }}
+                  className="border-2 border-white/20 p-6 text-center"
                 >
-                  <div className="flex items-center gap-3 mb-3">
-                    <span
-                      className="w-5 h-5 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: pouch.color }}
-                    />
-                    <span className="font-semibold text-white">
-                      {pouch.label}
-                    </span>
-                  </div>
-                  <p className="text-white/70 text-sm">{pouch.contents}</p>
-                  <p className="text-white/50 text-xs mt-2 uppercase tracking-wide font-semibold">
-                    Step {i + 1}: {pouch.label}
+                  {/* Color bar */}
+                  <div
+                    className="w-full h-2"
+                    style={{ backgroundColor: pouch.color }}
+                  />
+
+                  {/* Step */}
+                  <p className="text-xs text-white/50 uppercase tracking-wider mt-3">
+                    STEP {i + 1}
+                  </p>
+
+                  {/* Label */}
+                  <p className="font-heading font-bold text-white mt-1">
+                    {pouch.label}
+                  </p>
+
+                  {/* Contents */}
+                  <p className="text-white/60 text-sm mt-1">
+                    {pouch.contents}
                   </p>
                 </div>
               ))}
             </motion.div>
           </AnimatePresence>
-
-          {/* CTA */}
-          <div className="text-center mt-12">
-            <Link
-              href="/menu"
-              className="inline-block bg-primary text-white rounded-pill px-8 py-3 font-semibold hover:bg-primary/90 transition text-lg"
-            >
-              See the menu &rarr;
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* ── FAQ Accordion ── */}
-      <section className="py-20 max-w-3xl mx-auto px-4">
-        <h2 className="font-heading text-4xl font-bold text-center mb-12">
-          Frequently asked questions
+      {/* ── FAQ ── */}
+      <section className="py-20 max-w-3xl mx-auto px-6">
+        <h2 className="font-heading font-black text-5xl max-lg:text-3xl text-center mb-12">
+          FAQ
         </h2>
 
-        <div className="divide-y divide-grey/10">
+        <div>
           {faqs.map((faq, i) => (
-            <div key={i} className="py-4">
+            <div key={i} className="border-b-2 border-black py-5">
               <button
                 onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                className="flex items-center justify-between w-full text-left"
+                className="w-full flex justify-between items-center font-bold text-left uppercase text-sm tracking-wider"
               >
-                <span className="font-semibold text-secondary pr-4">
-                  {faq.q}
-                </span>
+                <span className="pr-4">{faq.q}</span>
                 <motion.span
                   animate={{ rotate: openFaq === i ? 180 : 0 }}
                   transition={{ duration: 0.2 }}
-                  className="flex-shrink-0 text-grey"
+                  className="flex-shrink-0"
                 >
                   <ChevronDown size={20} />
                 </motion.span>

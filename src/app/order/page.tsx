@@ -1,18 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Check } from "lucide-react";
-import { dishes } from "@/data/dishes";
+import { dishes as fallbackDishes } from "@/data/dishes";
 
 const WHATSAPP_NUMBER = "919XXXXXXXXX";
-const DELIVERY_SLOT = "5:00 PM \u2013 7:00 PM";
+const DELIVERY_SLOT = "5:00 PM – 7:00 PM";
+
+interface DishOption {
+  id: string;
+  name: string;
+  priceSubscriber: number;
+  priceStandard: number;
+}
 
 function getTomorrow(): string {
   const d = new Date();
   d.setDate(d.getDate() + 1);
-  // Skip to Monday if tomorrow is Saturday or Sunday
   const day = d.getDay();
   if (day === 0) d.setDate(d.getDate() + 1); // Sunday -> Monday
   if (day === 6) d.setDate(d.getDate() + 2); // Saturday -> Monday
@@ -26,17 +32,62 @@ function isWeekday(dateStr: string): boolean {
 }
 
 export default function OrderPage() {
+  const [dishes, setDishes] = useState<DishOption[]>([]);
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [pincode, setPincode] = useState("");
-  const [selectedDish, setSelectedDish] = useState(dishes[0]?.id || "");
-  const [orderType, setOrderType] = useState<"subscriber" | "onetime">(
-    "subscriber"
-  );
+  const [selectedDish, setSelectedDish] = useState("");
+  const [orderType, setOrderType] = useState<"subscriber" | "onetime">("subscriber");
   const [deliveryDate, setDeliveryDate] = useState(getTomorrow());
   const [instructions, setInstructions] = useState("");
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [pincodeError, setPincodeError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const hasRazorpay = !!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+
+  // Fetch dishes from Supabase on mount, fall back to static data
+  useEffect(() => {
+    async function fetchDishes() {
+      try {
+        const { data, error } = await supabase
+          .from("dishes")
+          .select("id, name, price_subscriber, price_standard")
+          .eq("is_available", true);
+
+        if (!error && data && data.length > 0) {
+          const mapped = data.map((d) => ({
+            id: d.id,
+            name: d.name,
+            priceSubscriber: d.price_subscriber,
+            priceStandard: d.price_standard,
+          }));
+          setDishes(mapped);
+          setSelectedDish(mapped[0].id);
+        } else {
+          // Fallback to static dishes
+          const mapped = fallbackDishes.map((d) => ({
+            id: d.id,
+            name: d.name,
+            priceSubscriber: d.priceSubscriber,
+            priceStandard: d.priceStandard,
+          }));
+          setDishes(mapped);
+          setSelectedDish(mapped[0].id);
+        }
+      } catch {
+        const mapped = fallbackDishes.map((d) => ({
+          id: d.id,
+          name: d.name,
+          priceSubscriber: d.priceSubscriber,
+          priceStandard: d.priceStandard,
+        }));
+        setDishes(mapped);
+        setSelectedDish(mapped[0].id);
+      }
+    }
+    fetchDishes();
+  }, []);
 
   const dish = dishes.find((d) => d.id === selectedDish);
   const price =
@@ -72,11 +123,111 @@ export default function OrderPage() {
     }
   }
 
-  function handleSubmit() {
-    if (!name || !mobile || !pincode || pincode.length !== 6 || !selectedDish) {
-      return;
+  async function saveOrder(paymentId?: string, paymentStatus?: string) {
+    try {
+      await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          phone: mobile,
+          pincode,
+          dish_id: selectedDish,
+          order_type: orderType,
+          price,
+          delivery_date: deliveryDate,
+          delivery_slot: DELIVERY_SLOT,
+          special_instructions: instructions.trim() || null,
+          payment_id: paymentId || null,
+          payment_status: paymentStatus || "pending",
+        }),
+      });
+    } catch (err) {
+      console.error("Failed to save order:", err);
     }
+  }
 
+  function loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if (typeof window !== "undefined" && (window as any).Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  }
+
+  async function handleRazorpayPayment() {
+    setIsLoading(true);
+
+    try {
+      const res = await fetch("/api/razorpay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: price * 100,
+          dish_name: dish?.name || "",
+          customer_name: name,
+        }),
+      });
+
+      if (!res.ok) {
+        alert("Payment gateway not available. Please try WhatsApp ordering.");
+        setIsLoading(false);
+        return;
+      }
+
+      const order = await res.json();
+      const loaded = await loadRazorpayScript();
+
+      if (!loaded) {
+        alert("Failed to load payment gateway.");
+        setIsLoading(false);
+        return;
+      }
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: "Prep-Eazy",
+        description: `${dish?.name} - ${planLabel}`,
+        order_id: order.id,
+        handler: async (response: { razorpay_payment_id: string }) => {
+          await saveOrder(response.razorpay_payment_id, "paid");
+          setShowConfirmation(true);
+        },
+        prefill: {
+          name,
+          contact: mobile,
+        },
+        theme: {
+          color: "#E8572A",
+        },
+        modal: {
+          ondismiss: () => setIsLoading(false),
+        },
+      };
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const rzp = new ((window as any).Razorpay)(options);
+      rzp.on("payment.failed", () => {
+        alert("Payment failed. Please try again.");
+        setIsLoading(false);
+      });
+      rzp.open();
+    } catch {
+      alert("Something went wrong. Please try again.");
+      setIsLoading(false);
+    }
+  }
+
+  function handleWhatsAppOrder() {
     const message = `Hi Prep-Eazy! \ud83d\ude4f
 Name: ${name}
 Dish: ${dish?.name || ""}
@@ -88,56 +239,76 @@ Instructions: ${instructions.trim() || "None"}`;
 
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank");
+    saveOrder(undefined, "pending");
     setShowConfirmation(true);
   }
 
+  function handleSubmit() {
+    if (!name || !mobile || !pincode || pincode.length !== 6 || !selectedDish) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+    if (!isWeekday(deliveryDate)) {
+      alert("Please select a weekday (Mon-Fri) for delivery.");
+      return;
+    }
+
+    if (hasRazorpay) {
+      handleRazorpayPayment();
+    } else {
+      handleWhatsAppOrder();
+    }
+  }
+
+  // Confirmation screen
   if (showConfirmation) {
     return (
       <>
-        <section className="bg-primary py-12 text-center">
-          <h1 className="font-heading text-4xl font-bold text-white">
-            Place your order
+        <section className="bg-primary py-12 text-center border-b-2 border-black">
+          <h1 className="font-heading font-black text-5xl max-lg:text-3xl text-white">
+            PLACE YOUR ORDER
           </h1>
           <p className="text-white/80 mt-2">
-            Order before 11am, delivered by 6pm.
+            Order before 11am. Dinner by 6pm.
           </p>
         </section>
 
-        <section className="max-w-lg mx-auto px-4 py-20 text-center">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 260, damping: 20 }}
-            className="w-20 h-20 bg-success rounded-full flex items-center justify-center mx-auto mb-6"
-          >
-            <Check className="w-10 h-10 text-white" />
-          </motion.div>
-
-          <h2 className="font-heading text-3xl font-bold text-secondary">
-            Your order is confirmed!
-          </h2>
-          <p className="text-lg font-medium mt-4">
-            {dish?.name} &mdash; {formatDate(deliveryDate)}
-          </p>
-          <p className="text-grey mt-2">
-            Your kit arrives by 7pm. Set aside 25 minutes tonight. You&apos;ve
-            got this.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-            <Link
-              href="/track"
-              className="bg-primary text-white px-6 py-3 rounded-standard font-bold hover:bg-primary/90 transition"
+        <section className="max-w-5xl mx-auto px-6 py-20">
+          <AnimatePresence>
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+              className="card-brutal max-w-md mx-auto p-8 text-center"
             >
-              Track your order &rarr;
-            </Link>
-            <Link
-              href="/menu"
-              className="border-2 border-secondary text-secondary px-6 py-3 rounded-standard font-bold hover:bg-secondary hover:text-white transition"
-            >
-              Order another kit &rarr;
-            </Link>
-          </div>
+              <div className="w-20 h-20 bg-success text-white font-black text-4xl flex items-center justify-center border-2 border-black mx-auto shadow-brutal">
+                &#10003;
+              </div>
+
+              <h2 className="font-heading font-black text-3xl mt-6">
+                ORDER CONFIRMED
+              </h2>
+
+              <p className="text-lg font-medium mt-4">
+                {dish?.name} &mdash; {formatDate(deliveryDate)}
+              </p>
+
+              <p className="text-grey mt-4">
+                Your kit arrives by 7pm. Set aside 25 minutes.
+              </p>
+
+              <Link href="/track" className="btn-outline mt-6 inline-block">
+                TRACK ORDER
+              </Link>
+
+              <Link
+                href="/menu"
+                className="text-primary font-bold text-sm uppercase mt-4 block hover:underline"
+              >
+                ORDER ANOTHER KIT &rarr;
+              </Link>
+            </motion.div>
+          </AnimatePresence>
         </section>
       </>
     );
@@ -146,24 +317,24 @@ Instructions: ${instructions.trim() || "None"}`;
   return (
     <>
       {/* Hero Strip */}
-      <section className="bg-primary py-12 text-center">
-        <h1 className="font-heading text-4xl font-bold text-white">
-          Place your order
+      <section className="bg-primary py-12 text-center border-b-2 border-black">
+        <h1 className="font-heading font-black text-5xl max-lg:text-3xl text-white">
+          PLACE YOUR ORDER
         </h1>
         <p className="text-white/80 mt-2">
-          Order before 11am, delivered by 6pm.
+          Order before 11am. Dinner by 6pm.
         </p>
       </section>
 
       {/* Two Column Layout */}
-      <section className="max-w-5xl mx-auto px-4 py-12">
+      <section className="max-w-5xl mx-auto px-6 py-12">
         <div className="flex flex-col md:flex-row gap-8">
           {/* Left: Order Form */}
           <div className="md:w-3/5">
             <div className="space-y-5">
               {/* Name */}
               <div>
-                <label className="block font-medium text-secondary mb-1">
+                <label className="font-bold text-sm uppercase tracking-wider mb-2 block">
                   Name
                 </label>
                 <input
@@ -172,35 +343,30 @@ Instructions: ${instructions.trim() || "None"}`;
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full px-4 py-3 border border-grey/20 rounded-standard focus:outline-none focus:border-primary transition bg-white"
+                  className="input-brutal"
                 />
               </div>
 
               {/* Mobile */}
               <div>
-                <label className="block font-medium text-secondary mb-1">
+                <label className="font-bold text-sm uppercase tracking-wider mb-2 block">
                   Mobile
                 </label>
-                <div className="flex">
-                  <span className="inline-flex items-center px-4 py-3 border border-r-0 border-grey/20 rounded-l-standard bg-background text-grey text-sm">
-                    +91
-                  </span>
-                  <input
-                    type="tel"
-                    required
-                    value={mobile}
-                    onChange={(e) =>
-                      setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))
-                    }
-                    placeholder="9876543210"
-                    className="w-full px-4 py-3 border border-grey/20 rounded-r-standard focus:outline-none focus:border-primary transition bg-white"
-                  />
-                </div>
+                <input
+                  type="text"
+                  required
+                  value={mobile}
+                  onChange={(e) =>
+                    setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))
+                  }
+                  placeholder="+91 XXXXX XXXXX"
+                  className="input-brutal"
+                />
               </div>
 
               {/* Pincode */}
               <div>
-                <label className="block font-medium text-secondary mb-1">
+                <label className="font-bold text-sm uppercase tracking-wider mb-2 block">
                   Pincode
                 </label>
                 <input
@@ -209,7 +375,8 @@ Instructions: ${instructions.trim() || "None"}`;
                   value={pincode}
                   onChange={(e) => handlePincodeChange(e.target.value)}
                   placeholder="400001"
-                  className="w-full px-4 py-3 border border-grey/20 rounded-standard focus:outline-none focus:border-primary transition bg-white"
+                  maxLength={6}
+                  className="input-brutal"
                 />
                 {pincodeError && (
                   <p className="text-red-500 text-sm mt-1">{pincodeError}</p>
@@ -218,17 +385,17 @@ Instructions: ${instructions.trim() || "None"}`;
 
               {/* Dish */}
               <div>
-                <label className="block font-medium text-secondary mb-1">
+                <label className="font-bold text-sm uppercase tracking-wider mb-2 block">
                   Dish
                 </label>
                 <select
                   value={selectedDish}
                   onChange={(e) => setSelectedDish(e.target.value)}
-                  className="w-full px-4 py-3 border border-grey/20 rounded-standard focus:outline-none focus:border-primary transition bg-white"
+                  className="input-brutal appearance-none"
                 >
                   {dishes.map((d) => (
                     <option key={d.id} value={d.id}>
-                      {d.name} &mdash; &#8377;
+                      {d.name} — ₹
                       {orderType === "subscriber"
                         ? d.priceSubscriber
                         : d.priceStandard}
@@ -239,39 +406,39 @@ Instructions: ${instructions.trim() || "None"}`;
 
               {/* Order Type */}
               <div>
-                <label className="block font-medium text-secondary mb-1">
-                  Order type
+                <label className="font-bold text-sm uppercase tracking-wider mb-2 block">
+                  Order Type
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="flex">
                   <button
                     type="button"
                     onClick={() => setOrderType("subscriber")}
-                    className={`py-3 rounded-standard font-bold text-sm transition ${
+                    className={`w-1/2 py-3 border-2 border-black font-bold text-sm uppercase tracking-wide transition-all duration-150 ${
                       orderType === "subscriber"
                         ? "bg-primary text-white"
-                        : "border-2 border-grey/20 text-secondary hover:border-primary"
+                        : "bg-white text-black"
                     }`}
                   >
-                    Subscriber &#8377;149
+                    SUBSCRIBER ₹149
                   </button>
                   <button
                     type="button"
                     onClick={() => setOrderType("onetime")}
-                    className={`py-3 rounded-standard font-bold text-sm transition ${
+                    className={`w-1/2 py-3 border-2 border-l-0 border-black font-bold text-sm uppercase tracking-wide transition-all duration-150 ${
                       orderType === "onetime"
                         ? "bg-primary text-white"
-                        : "border-2 border-grey/20 text-secondary hover:border-primary"
+                        : "bg-white text-black"
                     }`}
                   >
-                    One-time &#8377;179
+                    ONE-TIME ₹179
                   </button>
                 </div>
               </div>
 
               {/* Delivery Date */}
               <div>
-                <label className="block font-medium text-secondary mb-1">
-                  Delivery date
+                <label className="font-bold text-sm uppercase tracking-wider mb-2 block">
+                  Delivery Date
                 </label>
                 <input
                   type="date"
@@ -279,25 +446,31 @@ Instructions: ${instructions.trim() || "None"}`;
                   value={deliveryDate}
                   min={getTomorrow()}
                   onChange={(e) => handleDateChange(e.target.value)}
-                  className="w-full px-4 py-3 border border-grey/20 rounded-standard focus:outline-none focus:border-primary transition bg-white"
+                  className="input-brutal"
                 />
+                <p className="text-xs text-grey mt-1">Mon–Fri only</p>
               </div>
 
               {/* Delivery Slot */}
               <div>
-                <label className="block font-medium text-secondary mb-1">
-                  Delivery slot
+                <label className="font-bold text-sm uppercase tracking-wider mb-2 block">
+                  Delivery Slot
                 </label>
-                <div className="w-full px-4 py-3 border border-grey/20 rounded-standard bg-background text-grey cursor-not-allowed">
-                  {DELIVERY_SLOT}
-                </div>
+                <input
+                  type="text"
+                  disabled
+                  value={DELIVERY_SLOT}
+                  className="input-brutal bg-bg cursor-not-allowed"
+                />
               </div>
 
               {/* Special Instructions */}
               <div>
-                <label className="block font-medium text-secondary mb-1">
-                  Special instructions{" "}
-                  <span className="text-grey font-normal">(optional)</span>
+                <label className="font-bold text-sm uppercase tracking-wider mb-2 block">
+                  Special Instructions{" "}
+                  <span className="text-grey font-normal normal-case tracking-normal">
+                    (optional)
+                  </span>
                 </label>
                 <textarea
                   value={instructions}
@@ -305,9 +478,9 @@ Instructions: ${instructions.trim() || "None"}`;
                   maxLength={100}
                   rows={3}
                   placeholder="e.g. less spicy, extra coriander..."
-                  className="w-full px-4 py-3 border border-grey/20 rounded-standard focus:outline-none focus:border-primary transition bg-white resize-none"
+                  className="input-brutal resize-none"
                 />
-                <p className="text-grey text-sm text-right mt-1">
+                <p className="text-xs text-grey text-right">
                   {instructions.length}/100
                 </p>
               </div>
@@ -316,54 +489,61 @@ Instructions: ${instructions.trim() || "None"}`;
 
           {/* Right: Order Summary */}
           <div className="md:w-2/5">
-            <div className="bg-white rounded-standard shadow-card p-6 sticky top-24">
-              <h3 className="font-heading text-xl font-bold text-secondary mb-4">
-                Order Summary
-              </h3>
+            <div className="card-brutal p-6 sticky top-24">
+              <p className="font-bold text-xs uppercase tracking-[0.2em] text-grey mb-4">
+                ORDER SUMMARY
+              </p>
 
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
+              <div className="space-y-0">
+                <div className="flex justify-between py-2 border-b border-black/10 text-sm">
                   <span className="text-grey">Dish</span>
                   <span className="font-medium">{dish?.name || "\u2014"}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between py-2 border-b border-black/10 text-sm">
                   <span className="text-grey">Plan</span>
                   <span className="font-medium">{planLabel}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between py-2 border-b border-black/10 text-sm">
                   <span className="text-grey">Delivery</span>
                   <span className="font-medium">
                     {deliveryDate ? formatDate(deliveryDate) : "\u2014"}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between py-2 border-b border-black/10 text-sm">
                   <span className="text-grey">Slot</span>
                   <span className="font-medium">{DELIVERY_SLOT}</span>
                 </div>
               </div>
 
-              <hr className="my-4 border-grey/10" />
-
-              <div className="flex justify-between items-center">
-                <span className="text-grey">Order Total</span>
-                <span className="font-heading text-2xl font-bold text-secondary">
-                  &#8377;{price}
-                </span>
+              <div className="border-t-2 border-black mt-4 pt-4">
+                <div className="flex justify-between items-center">
+                  <span className="font-bold text-sm uppercase tracking-wider">
+                    TOTAL
+                  </span>
+                  <span className="font-heading font-black text-3xl text-primary">
+                    &#8377;{price}
+                  </span>
+                </div>
               </div>
 
               <button
                 type="button"
                 onClick={handleSubmit}
                 disabled={
+                  isLoading ||
                   !name ||
                   !mobile ||
                   !pincode ||
                   pincode.length !== 6 ||
                   !selectedDish
                 }
-                className="bg-primary text-white w-full py-4 rounded-standard font-bold text-lg mt-4 hover:bg-primary/90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn-primary w-full mt-6 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Confirm &amp; Order on WhatsApp
+                {isLoading
+                  ? "PROCESSING..."
+                  : hasRazorpay
+                    ? `PAY NOW — \u20B9${price}`
+                    : `ORDER ON WHATSAPP — \u20B9${price}`}
               </button>
             </div>
           </div>

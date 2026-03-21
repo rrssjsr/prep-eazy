@@ -8,39 +8,72 @@
   --bg: #FFFBF8;
   --success: #2A7A4B;
   --grey: #555555;
+  --black: #0A0A0A;
 }
 
 body {
-  color: var(--secondary);
+  color: var(--black);
   background: var(--bg);
   font-family: var(--font-dm-sans), sans-serif;
 }
 
-/* Ticker animation */
+/* Neo-brutalist base styles */
+@layer components {
+  .btn-brutal {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 font-bold text-base
+           border-2 border-black transition-all duration-150 uppercase tracking-wide;
+    box-shadow: 4px 4px 0px 0px #0A0A0A;
+  }
+  .btn-brutal:hover {
+    box-shadow: 2px 2px 0px 0px #0A0A0A;
+    transform: translate(2px, 2px);
+  }
+  .btn-brutal:active {
+    box-shadow: 0px 0px 0px 0px #0A0A0A;
+    transform: translate(4px, 4px);
+  }
+  .btn-primary {
+    @apply btn-brutal bg-primary text-white;
+  }
+  .btn-secondary {
+    @apply btn-brutal bg-secondary text-white;
+  }
+  .btn-outline {
+    @apply btn-brutal bg-white text-black;
+  }
+  .card-brutal {
+    @apply bg-white border-2 border-black p-6;
+    box-shadow: 4px 4px 0px 0px #0A0A0A;
+  }
+  .card-brutal-hover {
+    @apply card-brutal transition-all duration-150;
+  }
+  .card-brutal-hover:hover {
+    box-shadow: 6px 6px 0px 0px #0A0A0A;
+    transform: translate(-2px, -2px);
+  }
+  .input-brutal {
+    @apply w-full px-4 py-3 border-2 border-black bg-white font-body
+           focus:outline-none focus:ring-0 focus:border-primary transition-colors;
+  }
+  .badge-brutal {
+    @apply inline-flex items-center px-3 py-1 text-xs font-bold uppercase tracking-wider
+           border-2 border-black;
+    box-shadow: 2px 2px 0px 0px #0A0A0A;
+  }
+}
+
+/* Ticker */
 .ticker-wrapper:hover .ticker-content {
   animation-play-state: paused;
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+/* Hide scrollbar */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-::-webkit-scrollbar-thumb {
-  background: #E8572A40;
-  border-radius: 99px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* Hide scrollbar for horizontal scroll containers */
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* Selection */
+::selection {
+  background: #E8572A;
+  color: white;
 }

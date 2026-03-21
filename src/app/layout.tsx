@@ -20,12 +20,6 @@ export const metadata: Metadata = {
   title: "Prep-Eazy — Cook it. Don't order it.",
   description:
     "Mumbai's home cooking kit — pre-measured, pre-washed, delivered to your door. Dinner in 25 minutes, made by you.",
-  openGraph: {
-    title: "Prep-Eazy — Cook it. Don't order it.",
-    description:
-      "Pre-measured, pre-washed meal kits delivered to your door. Cook dinner in 25 minutes.",
-    siteName: "Prep-Eazy",
-  },
 };
 
 export default function RootLayout({
@@ -35,9 +29,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${fraunces.variable} ${dmSans.variable}`}>
-      <body className="font-body antialiased bg-background text-secondary">
+      <body className="font-body antialiased">
         <Navbar />
-        <main>{children}</main>
+        <main className="min-h-screen">{children}</main>
         <Footer />
       </body>
     </html>
